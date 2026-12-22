@@ -21,9 +21,10 @@ export const KIND_LABELS: Record<string, string> = {
   firms: "Firms",
   newsletter: "Newsletter",
   interest: "Interest",
+  popup: "Pop-up enquiry",
 }
 
-export const KIND_ORDER: SiteLeadKind[] = ["masterclass", "diagnostic", "contact", "firms", "newsletter", "interest"]
+export const KIND_ORDER: SiteLeadKind[] = ["masterclass", "diagnostic", "contact", "popup", "firms", "newsletter", "interest"]
 
 function kindCountMap(items: SiteKeyCount[]) {
   const map: Record<string, number> = {}

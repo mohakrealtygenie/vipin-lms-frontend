@@ -176,6 +176,7 @@ function isLeadKind(value: string): value is SiteLeadKind {
     value === "contact" ||
     value === "firms" ||
     value === "newsletter" ||
-    value === "interest"
+    value === "interest" ||
+    value === "popup"
   )
 }

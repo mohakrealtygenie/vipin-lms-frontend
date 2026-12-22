@@ -136,7 +136,7 @@ export type AdminDashboard = {
   recentLeads: AdminLead[]
 }
 
-export type SiteLeadKind = "masterclass" | "diagnostic" | "contact" | "firms" | "newsletter" | "interest"
+export type SiteLeadKind = "masterclass" | "diagnostic" | "contact" | "firms" | "newsletter" | "interest" | "popup"
 
 export type SiteKeyCount = { key: string; count: number }
 
