@@ -62,7 +62,8 @@ function cohortBanner(batches: SiteBatch[]) {
   if (next.startTime) {
     const pacific = next.timezone === "America/Vancouver"
     time = `${range(next.startTime, next.endTime)} ${pacific ? "PT" : next.timezone}`
-    if (pacific) time += ` / ${range(shift(next.startTime, 3), next.endTime && shift(next.endTime, 3))} ET`
+    // EST = PT + 2 hours, as on the website.
+    if (pacific) time += ` / ${range(shift(next.startTime, 2), next.endTime && shift(next.endTime, 2))} EST`
   }
   return {
     badge: "Upcoming group classes",

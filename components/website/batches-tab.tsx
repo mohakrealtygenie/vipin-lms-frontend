@@ -32,12 +32,15 @@ const COURSES: { slug: string; label: string }[] = [
 ]
 const courseLabel = (slug: string) => COURSES.find((c) => c.slug === slug)?.label ?? slug
 
+/** Hours EST is shown ahead of PT. Vipin's rule: EST = PT + 2 hours (the website uses the same). */
+const EST_HOURS_AHEAD_OF_PT = 2
+
 /** Hours each zone is ahead of Pacific. PT = stored time - offset. */
 const HOURS_AHEAD_OF_PT: Record<string, number> = {
   "America/Vancouver": 0,
   "America/Edmonton": 1,
   "America/Winnipeg": 2,
-  "America/Toronto": 3,
+  "America/Toronto": EST_HOURS_AHEAD_OF_PT,
   "America/Halifax": 4,
 }
 
@@ -58,7 +61,7 @@ function clockText(hhmm: string): string {
   return m === "00" ? `${hour12} ${suffix}` : `${hour12}:${m} ${suffix}`
 }
 
-/** "9–11 am PT / 12–2 pm ET" */
+/** "9–11 am PT / 11 am–1 pm EST" */
 function classTimeText(b: SiteBatch): string {
   if (!b.startTime || !b.endTime) return "Not set"
   const offset = HOURS_AHEAD_OF_PT[b.timezone] ?? 0
@@ -73,7 +76,7 @@ function classTimeText(b: SiteBatch): string {
     return `${a}–${z} ${zone}`
   }
   const pt = range(ptStart, ptEnd, "PT")
-  const et = range(addHours(ptStart, 3), addHours(ptEnd, 3), "ET")
+  const et = range(addHours(ptStart, EST_HOURS_AHEAD_OF_PT), addHours(ptEnd, EST_HOURS_AHEAD_OF_PT), "EST")
   const days = b.daysOfWeek.map((d) => d.slice(0, 3)).join(", ")
   return `${days ? days + " " : ""}${pt} / ${et}`
 }
@@ -135,8 +138,8 @@ function toDraft(b: SiteBatch): Draft {
     plannedMonth: b.plannedMonth ?? "",
     startTime,
     endTime,
-    etStartTime: addHours(startTime, 3),
-    etEndTime: addHours(endTime, 3),
+    etStartTime: addHours(startTime, EST_HOURS_AHEAD_OF_PT),
+    etEndTime: addHours(endTime, EST_HOURS_AHEAD_OF_PT),
     timezone: "America/Vancouver",
     coachingFee: b.coachingFee === null ? "" : String(b.coachingFee),
     sessionDates: b.sessionDates.join("\n"),
@@ -221,11 +224,11 @@ export function BatchesTab() {
     setFormError(null)
   }
 
-  /** Typing a PT time fills the ET time (+3h); typing ET fills PT (-3h). */
-  function setTime(key: "startTime" | "endTime", zone: "PT" | "ET", value: string) {
+  /** Typing a PT time fills the EST time (+2h); typing EST fills PT (-2h). */
+  function setTime(key: "startTime" | "endTime", zone: "PT" | "EST", value: string) {
     const etKey = key === "startTime" ? "etStartTime" : "etEndTime"
-    if (zone === "PT") setDraft((d) => ({ ...d, [key]: value, [etKey]: addHours(value, 3) }))
-    else setDraft((d) => ({ ...d, [etKey]: value, [key]: addHours(value, -3) }))
+    if (zone === "PT") setDraft((d) => ({ ...d, [key]: value, [etKey]: addHours(value, EST_HOURS_AHEAD_OF_PT) }))
+    else setDraft((d) => ({ ...d, [etKey]: value, [key]: addHours(value, -EST_HOURS_AHEAD_OF_PT) }))
   }
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
@@ -397,22 +400,22 @@ export function BatchesTab() {
                 </Field>
                 <div className="grid gap-4 sm:col-span-3 sm:grid-cols-3">
                   <Field label="Starts (PT)">
-                    <Input type="time" max="20:59" value={draft.startTime} onChange={(e) => setTime("startTime", "PT", e.target.value)} required={timesRequired} />
+                    <Input type="time" max="21:59" value={draft.startTime} onChange={(e) => setTime("startTime", "PT", e.target.value)} required={timesRequired} />
                   </Field>
                   <Field label="Ends (PT)">
-                    <Input type="time" max="21:00" value={draft.endTime} onChange={(e) => setTime("endTime", "PT", e.target.value)} required={timesRequired} />
+                    <Input type="time" max="22:00" value={draft.endTime} onChange={(e) => setTime("endTime", "PT", e.target.value)} required={timesRequired} />
                   </Field>
                 </div>
                 <div className="grid gap-4 sm:col-span-3 sm:grid-cols-3">
-                  <Field label="Starts (ET)">
-                    <Input type="time" value={draft.etStartTime} onChange={(e) => setTime("startTime", "ET", e.target.value)} required={timesRequired} />
+                  <Field label="Starts (EST)">
+                    <Input type="time" value={draft.etStartTime} onChange={(e) => setTime("startTime", "EST", e.target.value)} required={timesRequired} />
                   </Field>
-                  <Field label="Ends (ET)">
-                    <Input type="time" value={draft.etEndTime} onChange={(e) => setTime("endTime", "ET", e.target.value)} required={timesRequired} />
+                  <Field label="Ends (EST)">
+                    <Input type="time" value={draft.etEndTime} onChange={(e) => setTime("endTime", "EST", e.target.value)} required={timesRequired} />
                   </Field>
                 </div>
                 <p className="text-xs text-muted-foreground sm:col-span-3">
-                  Eastern is always 3 hours ahead of Pacific. Fill either one; the other fills itself.
+                  EST is always 2 hours ahead of PT. Fill either one; the other fills itself.
                 </p>
               </Section>
 
